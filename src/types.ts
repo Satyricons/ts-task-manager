@@ -8,4 +8,6 @@ priority: TaskPriority,
 description?: string
 }
 
-export type TaskDTO = Omit <Task, 'id' | 'completed'>
+export type CreateTaskDTO = Omit <Task, 'id' | 'completed'>
+
+export type UpdateTaskDTO = Partial <Omit <Task, 'id'>>
