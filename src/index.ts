@@ -2,20 +2,23 @@ import type { Task, TaskDTO } from './types';
 
 const tasks: Task[] = [];
 
-function addTask(task : TaskDTO) : Task {
-    const newTask : Task = {
-        id: tasks.length,        
+function addTask(task: TaskDTO): Task {
+    const newTask: Task = {
+        id: tasks.length + 1,
         completed: false,
-        ...task
-    }    
+        title: `Новое: ` + task.title,
+        priority: task.priority,
+        description: task.description ?? 'Без описания'
+    }
+    
     tasks.push(newTask);
     return newTask;
 }
 
+const createdTask = addTask({ title: 'Купить хлеб', priority: 'low', description: 'test' });
 
-    console.log(tasks)
-    addTask({title: 'Задача1', priority: 'low', description: "Спеть"})
-    console.log(tasks)
-    addTask({id: 2, title: 'Задача2', completed: false, priority: 'high'})
-    console.log(tasks)
-    
+console.log(`Создана задача №${createdTask.id}: ${createdTask.title}`);
+
+console.log(createdTask);
+
+
