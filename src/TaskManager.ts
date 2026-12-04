@@ -1,9 +1,11 @@
 import type { Task, CreateTaskDTO, UpdateTaskDTO, TaskPriority } from './types.ts';
 
 export class TaskManager {
-    private tasks: Task[] = [];
+
+    protected tasks: Task[] = [];
+
     public addTask(task: CreateTaskDTO): Task {
-        const newTask: Task = {
+        const taskManager: Task = {
             id: this.tasks.length + 1,
             completed: false,
             title: task.title,
@@ -11,8 +13,8 @@ export class TaskManager {
             description: task.description ?? 'Без описания',
         };
 
-        this.tasks.push(newTask);
-        return newTask;
+        this.tasks.push(taskManager);
+        return taskManager;
     }
 
     public updateTask(id: number, update: UpdateTaskDTO): Task | undefined {
@@ -20,12 +22,23 @@ export class TaskManager {
         return index !== -1 ? (this.tasks[index] = { ...this.tasks[index]!, ...update }) : undefined;
     }
 
-    public getTasksByPriority(priority: TaskPriority): Task[] {
-        return this.tasks.filter((elem) => elem.priority === priority);
+    public filterTaskDTO(tasks: Task[], priority?: TaskPriority | ''): Task[] {
+        return !priority ? tasks : tasks.filter(elem => elem.priority === priority)
     }
 
     public async fetchTasksAsync(): Promise<Task[]> {
         return [...this.tasks];
     }
+}
 
+export class AdvancedTaskManager extends TaskManager {
+
+    public getCompletedTask(): Task[] {
+        return this.tasks.filter(elem => elem.completed === true)
+    }
+
+    public deleteTask(id: number): Task[] {
+        const index = this.tasks.findIndex(elem => elem.id === id)
+        return index !== -1 ? this.tasks.splice(index, 1) : []
+    }
 }
