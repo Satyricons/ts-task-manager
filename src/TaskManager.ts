@@ -1,4 +1,4 @@
-import type { Task, CreateTaskDTO, UpdateTaskDTO, TaskPriority } from './types.ts';
+import type { Task, CreateTaskDTO, UpdateTaskDTO, TaskPriority, ITaskStorage } from './types.ts';
 
 export class TaskManager {
 
@@ -31,7 +31,7 @@ export class TaskManager {
     }
 }
 
-export class AdvancedTaskManager extends TaskManager {
+export class AdvancedTaskManager extends TaskManager implements ITaskStorage {
 
     public getCompletedTask(): Task[] {
         return this.tasks.filter(elem => elem.completed === true)

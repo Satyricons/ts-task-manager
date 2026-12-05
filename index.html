@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>TS Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>Мои задачи</h1>
+
+  <form id="task-form" class="form">
+    <input type="text" id="task-title" placeholder="Новая задача..." required />
+    <select id="task-priority">
+      <option value="low">Low</option>
+      <option value="medium" selected>Medium</option>
+      <option value="high">High</option>
+    </select>
+    <button type="submit">Добавить</button>
+  </form>
+
+  <div id="all-task">
+    <ul id="task-list"></ul>
+    <ul id="comlected-task-list"></ul>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
