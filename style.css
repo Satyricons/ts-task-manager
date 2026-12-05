@@ -19,7 +19,9 @@ h1 {
   margin-bottom: 24px;
 }
 
-input, select, button {
+input,
+select,
+button {
   padding: 10px 14px;
   font-size: 14px;
   border: 1px solid #cbd5e1;
@@ -32,7 +34,8 @@ input {
   background: #ffffff;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
   border-color: #3b82f6;
 }
 
@@ -166,4 +169,18 @@ button:hover {
 .status-pending {
   background-color: #e0f2fe;
   color: #0369a1;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.controls select {
+  flex: 1;
+}
+
+#toggle-storage {
+  background-color: #64748b;
 }

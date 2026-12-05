@@ -1,13 +1,18 @@
 import { LocalStorageTaskManager } from "./LocalStorageTaskManager.js";
 import { MockTaskManager } from "./MockTaskManager.js"
-import type { TaskPriority, Task } from "./types.js";
+import type { TaskPriority, Task, ITaskStorage } from "./types.js";
+
+const filterSelect = document.querySelector('#filter-priority') as HTMLSelectElement;
+const toggleStorageBtn = document.querySelector('#toggle-storage') as HTMLButtonElement;
 const form = document.querySelector('#task-form') as HTMLFormElement;
 const input = document.querySelector('#task-title') as HTMLInputElement;
-
 const allTask = document.querySelector('#all-task') as HTMLBodyElement
 const list = document.querySelector('#task-list') as HTMLUListElement;
 const comlectedList = document.querySelector('#comlected-task-list') as HTMLUListElement;
 const filter = document.querySelector('#task-priority') as HTMLSelectElement;
+
+let isMockMode = false;
+let manager: ITaskStorage = isMockMode ? new MockTaskManager() : new LocalStorageTaskManager();
 
 form.addEventListener('submit', (event) => {
   event.preventDefault(); // Отменяем перезагрузку страницы 
@@ -16,16 +21,8 @@ form.addEventListener('submit', (event) => {
   renderTasks();
 });
 
-// const manager = new LocalStorageTaskManager();
-
-const manager = new MockTaskManager();
-
-function renderTasks(): void {
-
-  manager.fetchTasksAsync().then((tasks) => {
-
-    function createTaskHTML(elem: Task): string {
-      return `
+function createTaskHTML(elem: Task): string {
+  return `
     <li data-id="${elem.id}">
       <p class="id">#${elem.id}</p>
       <p class="title ${elem.completed ? 'completed-text' : ''}">${elem.title}</p>
@@ -35,24 +32,28 @@ function renderTasks(): void {
       </p>
       <p class="delete">❌</p>
     </li>`;
-    }
+}
+
+function renderTasks(): void {
+
+  manager.fetchTasksAsync().then((tasks) => {
 
     const activeTask = tasks.filter(elem => !elem.completed)
-    list.innerHTML = activeTask.length > 0 ? activeTask.map(elem => {
+    const filterActiveTask = manager.filterTaskDTO(activeTask, filterSelect.value as TaskPriority | '')
+    list.innerHTML = filterActiveTask.length > 0 ? filterActiveTask.map(elem => {
       return createTaskHTML(elem)
     }).join('') : `<li>Нет активных задач</li>`;
 
 
     const complectedTask = tasks.filter(elem => elem.completed)
-    comlectedList.innerHTML = complectedTask.length > 0 ? complectedTask.map(elem => {
+    const filterComplectTask = manager.filterTaskDTO(complectedTask, filterSelect.value as TaskPriority | '')
+    comlectedList.innerHTML = filterComplectTask.length > 0 ? filterComplectTask.map(elem => {
       return createTaskHTML(elem)
     }).join('') : `<li>Нет выполненных задач</li>`;
-
   });
 }
 
 renderTasks()
-
 
 allTask.addEventListener('click', (event) => {
 
@@ -70,9 +71,9 @@ allTask.addEventListener('click', (event) => {
     editInput.focus();
 
     let isCancelled = false;
-    const saveEditInput = () => { 
-       if (isCancelled) return;
-      manager.updateTask(taskId, { title: editInput.value }); renderTasks() 
+    const saveEditInput = () => {
+      if (isCancelled) return;
+      manager.updateTask(taskId, { title: editInput.value }); renderTasks()
     }
 
     editInput.addEventListener('keydown', (e) => {
@@ -116,13 +117,26 @@ allTask.addEventListener('click', (event) => {
     });
   }
 
-  if (target.classList.contains('delete')){
-    
-        manager.deleteTask(taskId);
-        renderTasks();
-      
-    
+  if (target.classList.contains('delete')) {
+    manager.deleteTask(taskId);
+    renderTasks();
   }
-
 })
 
+// Перерисовываем список при смене фильтра
+filterSelect.addEventListener('change', () => {
+  renderTasks();
+});
+
+//Переключаем хранилище на лету без перезагрузки страницы
+toggleStorageBtn.addEventListener('click', () => {  
+
+  isMockMode = !isMockMode;
+
+  manager = isMockMode ? new MockTaskManager() : new LocalStorageTaskManager();
+
+  toggleStorageBtn.textContent = isMockMode ? 'Режим: Mock (Тест)' : 'Режим: LocalStorage';
+
+  renderTasks();
+
+});

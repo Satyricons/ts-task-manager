@@ -21,6 +21,18 @@
   </form>
 
   <div id="all-task">
+  <div class="controls">
+  <select id="filter-priority">
+    <option value="">Все приоритеты</option>
+    <option value="low">Low</option>
+    <option value="medium">Medium</option>
+    <option value="high">High</option>
+  </select>
+
+  <button type="button" id="toggle-storage">Режим: LocalStorage</button>
+</div>
+
+  
     <ul id="task-list"></ul>
     <ul id="comlected-task-list"></ul>
   </div>
