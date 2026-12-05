@@ -44,7 +44,6 @@ function renderTasks(): void {
       return createTaskHTML(elem)
     }).join('') : `<li>Нет активных задач</li>`;
 
-
     const complectedTask = tasks.filter(elem => elem.completed)
     const filterComplectTask = manager.filterTaskDTO(complectedTask, filterSelect.value as TaskPriority | '')
     comlectedList.innerHTML = filterComplectTask.length > 0 ? filterComplectTask.map(elem => {
@@ -121,6 +120,15 @@ allTask.addEventListener('click', (event) => {
     manager.deleteTask(taskId);
     renderTasks();
   }
+
+  if (target.classList.contains('toggle-storage')){
+    
+  isMockMode = !isMockMode;
+  manager = isMockMode ? new MockTaskManager() : new LocalStorageTaskManager();
+  toggleStorageBtn.textContent = isMockMode ? 'Режим: Mock (Тест)' : 'Режим: LocalStorage';
+  renderTasks();
+  }
+
 })
 
 // Перерисовываем список при смене фильтра
@@ -129,14 +137,6 @@ filterSelect.addEventListener('change', () => {
 });
 
 //Переключаем хранилище на лету без перезагрузки страницы
-toggleStorageBtn.addEventListener('click', () => {  
 
-  isMockMode = !isMockMode;
-
-  manager = isMockMode ? new MockTaskManager() : new LocalStorageTaskManager();
-
-  toggleStorageBtn.textContent = isMockMode ? 'Режим: Mock (Тест)' : 'Режим: LocalStorage';
-
-  renderTasks();
-
-});
+  
+  
